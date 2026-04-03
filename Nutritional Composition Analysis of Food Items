@@ -1,0 +1,623 @@
+The ”Nutritional Composition Analysis of Food Items” project aims to explore and
+evaluate the nutritional properties of various food items to provide a comprehensive
+understanding of their health impacts. By leveraging large datasets containing
+detailed nutritional information, the project will analyze key components such as
+macronutrients, micronutrients, vitamins, and minerals across different food categories.
+This analysis will uncover patterns and trends in nutritional profiles, highlight
+variations between processed and natural foods, and offer valuable insights
+for individuals, nutritionists, and policymakers. The study’s findings could support
+healthier dietary choices and contribute to public health strategies promoting
+balanced nutrition. project delves into the systematic evaluation of the nutritional
+profiles of various food items, aiming to bridge the gap between dietary choices and
+their impact on health.
+
+EDA(Exploriatory Data Analysis)
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import warnings
+warnings.filterwarnings(’ignore’)
+# Load the dataset
+data = pd.read_csv("C:/Users/SHOBHITH/Downloads/majorproject/USDA.csv")
+data
+print(data.columns)
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy.stats import shapiro, pearsonr, spearmanr, f_oneway, zscore
+import pandas as pd
+# Load the dataset
+file_path = "C:/Users/SHOBHITH/Downloads/major project/USDA.csv"
+data = pd.read_csv(file_path)
+# Select relevant columns and drop rows with missing values
+nutrient_data=data[[’Description’,’Calories’,’Protein’,’TotalFat’,’Carbohydrate’,’
+Sodium’,’SaturatedFat’,’Cholesterol’,’Sugar’,’Calcium’,’Iron’,’Potassium’,’VitaminC’,
+’VitaminE’,’VitaminD’]].dropna()
+# Check the first few rows
+print(nutrient_data.head())
+#Descriptive Statistics
+nutrient_summary = nutrient_data.describe()
+print("Descriptive Statistics:\n", nutrient_summary)
+data.isnull().sum()
+print(data.columns.tolist())
+
+for col in data.columns:
+print(f"’{col}’")
+numerical_columns = [’Calories’, ’Protein’, ’TotalFat’,’Carbohydrate’,’Sodium’,
+’SaturatedFat’,’Cholesterol’,’Sugar’,’Calcium’,’Iron’,’Potassium’, ’VitaminC’
+’VitaminE’, ’VitaminD’]
+numerical_columns
+vitamin_columns = [col for col in data.columns if ’vitamin’ in col.lower()]
+print("Vitamin-related columns:")
+print(vitamin_columns)
+#Correlation heatmap for numerical variables
+plt.figure(figsize=(12, 8))
+corr_matrix = data[numerical_columns].corr()
+sns.heatmap(corr_matrix, annot=True, fmt=’.2f’, cmap=’coolwarm’, cbar=True)
+plt.title(’Correlation Heatmap’)
+plt.show()
+#Pairplot to analyze relationships between a subset of numerical variables
+subset_columns = [’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+sns.pairplot(data[subset_columns].dropna())
+plt.show()
+#Countplot for categorical variable ’Description’ (top 10 most frequent categories)
+data[’Description’] = data[’Description’].astype(str)
+top_descriptions = data[’Description’].value_counts().head(10).index
+filtered_data = data[data[’Description’].isin(top_descriptions)]
+plt.figure(figsize=(10, 6))
+sns.countplot(y=’Description’, data=filtered_data, order=top_descriptions,
+palette=’viridis’)
+plt.title(’Top 10 Most Frequent Descriptions’)
+plt.xlabel(’Count’)
+plt.ylabel(’Description’)
+plt.show()
+#Normality test(Shapiro-Wilk)
+from scipy.stats import shapiro
+print("\nShapiro-Wilk Normality Test Results:")
+for nutrient in [’Calories’,’Protein’,’TotalFat’,’Carbohydrate’,’Sodium’,
+’SaturatedFat’,’Cholesterol’,’Sugar’,’Calcium’,’Iron’,’Potassium’,’VitaminC’,
+
+’VitaminE’,’VitaminD’]:
+stat, p_value = shapiro(nutrient_data[nutrient])
+print(f"{nutrient}: Statistic = {stat:.4f}, P-Value = {p_value:.4f}")
+To Examine the distribution of key nutrients such as calories, protein, fats,
+carbohydrates, and vitamins across various food items.
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+# Load data
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/majorproject/USDA.csv")
+df
+# Create ’Food Group’ by extracting first word (can improve further if needed)
+df[’Food Group’] = df[’Description’].str.extract(r’^([A-Z\s]+?)(?:,|$)’)
+# Drop rows with missing Calories or nutrients
+nutrient_cols = [’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+df_clean = df.dropna(subset=nutrient_cols)
+# Choose top food groups by frequency
+top_food_groups = df_clean[’Food Group’].value_counts().nlargest(8).index
+df_top = df_clean[df_clean[’Food Group’].isin(top_food_groups)]
+# Define the vitamin columns to analyze
+vitamin_cols = [’VitaminC’, ’VitaminE’, ’VitaminD’]
+# Kruskal-Wallis test
+kruskal_results = {}
+for nutrient in nutrients:
+groups = [group[nutrient].dropna().values for name, group in df_filtered.groupby
+(’Food Group’)]
+stat, p_value = stats.kruskal(*groups)
+kruskal_results[nutrient] = {’H-statistic’: stat, ’p-value’: p_value}
+# Display results
+for nutrient, result in kruskal_results.items():
+print(f"{nutrient}:\n H-statistic = {result[’H-statistic’]:.2f},
+p-value = {result[’p-value’]:.4f}\n")
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from scipy.stats import kruskal
+# Load the dataset
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/major project/USDA.csv")
+# Extract the food group from the Description
+df[’Food Group’] = df[’Description’].str.extract(r’^([A-Z\s]+?)(?:,|$)’)
+# Define the vitamin columns to analyze
+vitamin_cols = [’VitaminC’, ’VitaminE’, ’VitaminD’]
+# Drop rows with missing values in any of the vitamin columns
+df_vitamin = df.dropna(subset=vitamin_cols)
+# Identify the top 8 food groups by frequency
+top_food_groups = df_vitamin[’Food Group’].value_counts().nlargest(8).index
+# Filter the dataset to include only the top food groups
+df_top = df_vitamin[df_vitamin[’Food Group’].isin(top_food_groups)]
+# Set the visual style
+sns.set(style="whitegrid")
+# Create box plots for each vitamin
+plt.figure(figsize=(16, 6))
+for i, vitamin in enumerate(vitamin_cols):
+plt.subplot(1, 3, i + 1)
+sns.boxplot(data=df_top, x=’Food Group’, y=vitamin, palette=’coolwarm’)
+plt.xticks(rotation=45)
+plt.title(f’{vitamin} Distribution by Food Group’)
+plt.tight_layout()
+plt.show()
+# Perform Kruskal-Wallis test for each vitamin across food groups
+for vitamin in vitamin_cols:
+groups = [group[vitamin].values for name, group in df_top.groupby ("Food Group")]
+stat, p = kruskal(*groups)
+print(f"{vitamin} - Kruskal-Wallis H-statistic={stat:.2f}, p-value={p:.4e}")
+
+#Model
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+from sklearn.impute import SimpleImputer
+# Load the data
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/major project/USDA.csv")
+# STEP 1: Select nutrient columns
+# -----------------------------
+nutrient_cols = [
+’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sugar’,
+’Sodium’, ’SaturatedFat’, ’Cholesterol’, ’Calcium’, ’Iron’,
+’Potassium’, ’VitaminC’, ’VitaminE’, ’VitaminD’
+]
+nutrients_df = df[nutrient_cols]
+# STEP 2: Impute missing values
+# -----------------------------
+imputer = SimpleImputer(strategy=’median’)
+nutrients_imputed = imputer.fit_transform(nutrients_df)
+# STEP 3: Standardize the data
+# -----------------------------
+scaler = StandardScaler()
+nutrients_scaled = scaler.fit_transform(nutrients_imputed)
+# STEP 4: PCA for visualization
+# -----------------------------
+pca = PCA(n_components=2)
+nutrients_pca = pca.fit_transform(nutrients_scaled)
+# STEP 5: K-Means Clustering
+# -----------------------------
+kmeans = KMeans(n_clusters=4, random_state=42)
+clusters = kmeans.fit_predict(nutrients_scaled)
+# STEP 6: Create Clustered DataFrame
+# -----------------------------
+pca_df = pd.DataFrame(nutrients_pca, columns=[’PC1’, ’PC2’])
+
+pca_df[’Cluster’] = clusters
+pca_df[’Description’] = df[’Description’]
+# STEP 7: Plot PCA Clusters
+# -----------------------------
+plt.figure(figsize=(12, 8))
+sns.scatterplot(data=pca_df, x=’PC1’, y=’PC2’, hue=’Cluster’, palette=’Set2’,
+alpha=0.7)
+plt.title("K-Means Clustering of Food Items Based on Nutrients (PCA-reduced)")
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.legend(title="Cluster")
+plt.grid(True)
+plt.show()
+To Evaluate differences in nutritional composition between food categories
+(e.g., dairy, grains, fruits, vegetables, processed foods.)
+import pandas as pd
+import numpy as np
+from scipy.stats import friedmanchisquare
+import matplotlib.pyplot as plt
+print(nutrient_data.columns)
+nutrient_data = nutrient_data.dropna(subset=[’Protein’])
+# Preprocessing: Handle missing data by dropping rows with NaN in ’Protein_(g)’
+nutrient_data = nutrient_data.dropna(subset=[’Protein’])
+# Nutritional columns to analyze
+nutrient_cols = [’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+# Drop rows with missing category or nutritional data
+df_nutrition = df[df[’Category’].isin(categories.keys())][[’Category’] +
+nutrient_cols].dropna()
+# Compute average nutrients per category
+avg_nutrition = df_nutrition.groupby(’Category’)[nutrient_cols].mean().reset_index()
+# Plot: Bar plots for average nutritional values
+plt.figure(figsize=(12, 6))
+avg_nutrition.set_index(’Category’)[nutrient_cols].plot(kind=’bar’, figsize=(12, 6),
+colormap=’viridis’)
+plt.title(’Average Nutritional Composition by Food Category’)
+plt.ylabel(’Average Value’)
+
+plt.xticks(rotation=45)
+plt.legend(title=’Nutrient’)
+plt.tight_layout()
+plt.show()
+# Plot: Boxplots to compare nutrient distribution
+for nutrient in nutrient_cols:
+plt.figure(figsize=(10, 5))
+sns.boxplot(data=df_nutrition, x=’Category’, y=nutrient, palette=’coolwarm’)
+plt.title(f’Distribution of {nutrient} by Food Category’)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+#PCA Model
+import pandas as pd
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Load your dataset
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/major project/USDA.csv")
+# Define nutrient columns
+nutrient_cols = [’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+df_clean = df.dropna(subset=nutrient_cols + [’Description’])
+# Define food categories based on keywords
+categories = {
+’Dairy’: [’MILK’, ’CHEESE’, ’BUTTER’, ’YOGURT’, ’CREAM’],
+’Grains’: [’BREAD’, ’CEREAL’, ’RICE’, ’PASTA’, ’OAT’, ’BARLEY’, ’WHEAT’],
+’Fruits’: [’APPLE’, ’BANANA’, ’ORANGE’, ’BERRY’, ’MANGO’, ’GRAPE’, ’PEAR’,
+’PEACH’],
+’Vegetables’: [’CARROT’, ’BROCCOLI’, ’SPINACH’, ’LETTUCE’, ’KALE’, ’CABBAGE’,
+’TOMATO’, ’ONION’],
+’Processed’: [’PIE’, ’COOKIES’, ’CAKE’, ’CHIPS’, ’SAUSAGE’, ’HOT DOG’, ’CANDY’,
+’SNACK’, ’BURGER’]
+}
+# Assign categories based on description
+def get_category(desc):
+desc = str(desc).upper()
+for cat, keywords in categories.items():
+if any(keyword in desc for keyword in keywords):
+return cat
+return ’Other’
+df_clean[’Category’] = df_clean[’Description’].apply(get_category)
+# Standardize nutrient features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(df_clean[nutrient_cols])
+# Perform PCA
+pca = PCA(n_components=2)
+components = pca.fit_transform(X_scaled)
+# Create DataFrame with PCA results
+df_pca = pd.DataFrame(components, columns=[’PC1’, ’PC2’])
+df_pca[’Category’] = df_clean[’Category’].values
+# Plot the PCA results
+plt.figure(figsize=(10, 6))
+sns.scatterplot(data=df_pca, x=’PC1’, y=’PC2’, hue=’Category’, palette=’Set2’)
+plt.title("PCA of Nutritional Content by Food Category")
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.grid(True)
+plt.legend(title="Category")
+plt.tight_layout()
+plt.show()
+#Model
+import pandas as pd
+# Load your dataset (already done in your case)
+data[’Description’] = data[’Description’].str.lower() # make matching easier
+# Function to categorize based on keywords
+def categorize_food(description):
+if any(word in description for word in [’milk’, ’cheese’, ’yogurt’]):
+return ’Dairy’
+elif any(word in description for word in [’apple’, ’banana’, ’fruit’, ’grape’,
+’berry’]):
+return ’Fruits’
+elif any(word in description for word in [’spinach’, ’carrot’, ’broccoli’,
+’lettuce’, ’vegetable’]):
+return ’Vegetables’
+elif any(word in description for word in [’bread’, ’rice’, ’pasta’, ’wheat’,
+’grain’, ’oat’]):
+return ’Grains’
+elif any(word in description for word in [’chip’, ’snack’, ’cookie’, ’candy’,
+’soda’, ’processed’]):
+return ’Processed’
+else:
+return ’Other’
+# Apply the categorization
+data[’Category’] = data[’Description’].apply(categorize_food)
+#Step 1: Prepare the Data
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+# Select features and target
+features = [’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+X = data[features].dropna()
+y = data.loc[X.index, ’Category’]
+# Standardize features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+# Split into train/test
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.3,
+random_state=42, stratify=y)
+#Step 2: LDA (Linear Discriminant Analysis)
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.metrics import classification_report
+lda = LinearDiscriminantAnalysis()
+lda.fit(X_train, y_train)
+
+y_pred_lda = lda.predict(X_test)
+print("LDA Classification Report:")
+print(classification_report(y_test, y_pred_lda))
+#Step 3: QDA (Quadratic Discriminant Analysis)
+from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis
+qda = QuadraticDiscriminantAnalysis()
+qda.fit(X_train, y_train)
+y_pred_qda = qda.predict(X_test)
+print("QDA Classification Report:")
+print(classification_report(y_test, y_pred_qda))
+#Step 4: Random Forest Classifier (for Feature Importance)
+from sklearn.ensemble import RandomForestClassifier
+import matplotlib.pyplot as plt
+import seaborn as sns
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+y_pred_rf = rf.predict(X_test)
+print("Random Forest Classification Report:")
+print(classification_report(y_test, y_pred_rf))
+# Feature importance plot
+importances = rf.feature_importances_
+sns.barplot(x=importances, y=features)
+plt.title("Feature Importance from Random Forest")
+plt.xlabel("Importance")
+plt.ylabel("Nutrient")
+plt.show()
+To Identify patterns or trends in nutrient content, focusing on nutrient-dense
+versus nutrient-poor foods.
+import pandas as pd
+import numpy as np
+
+rom scipy.stats import kruskal, spearmanr, wilcoxon, mannwhitneyu
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Load the dataset
+file_path = "C:/Users/SHOBHITH/Downloads/major project/USDA.csv"
+nutrient_data = pd.read_csv(file_path)
+nutrient_data
+# Data preprocessing: Handle missing values by forward filling
+nutrient_data.fillna(method=’ffill’, inplace=True)
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Drop rows with zero or missing calories to avoid division by zero
+df_filtered = df[df["Calories"] > 0].copy()
+# Compute Nutrient Density Score (NDS)
+df_filtered["NutrientDensity"] = (
+df_filtered[["Protein", "Calcium", "Iron", "Potassium", "VitaminC", "VitaminE",
+"VitaminD"]].sum(axis=1)
+/ df_filtered["Calories"]
+)
+# Define threshold to classify foods
+threshold = df_filtered["NutrientDensity"].median()
+df_filtered["DensityClass"] = df_filtered["NutrientDensity"].apply(lambda x:
+"Nutrient-Dense" if x >= threshold else "Nutrient-Poor")
+# Boxplot comparing Calories in Nutrient-Dense vs Nutrient-Poor
+plt.figure(figsize=(8, 6))
+sns.boxplot(x="DensityClass", y="Calories", data=df_filtered)
+plt.title("Calories in Nutrient-Dense vs Nutrient-Poor Foods")
+plt.show()
+# Bar plot of average nutrients in both classes
+nutrient_means = df_filtered.groupby("DensityClass")[["Protein",
+"Calcium", "Iron", "Potassium", "VitaminC", "VitaminE", "VitaminD"]].mean().T
+nutrient_means.plot(kind="bar", figsize=(10, 6))
+plt.title("Average Nutrient Content by Density Class")
+plt.ylabel("Average Amount")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+#Logistic Regression Model
+mport pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import classification_report, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Load the data
+df = pd.read_csv(’C:/Users/SHOBHITH/Downloads/major project/USDA.csv’)
+# Step 1: Drop columns with too many missing values
+missing_threshold = 0.4
+df = df.loc[:, df.isnull().mean() < missing_threshold]
+# Step 2: Drop rows with any remaining missing values
+df = df.dropna()
+# Step 3: Define a simple rule to label nutrient density
+# Let’s define nutrient-dense foods as those having above-median values for
+protein, fiber, vitamins, and minerals.
+nutrient_cols = [’Protein’, ’VitaminC’, ’Iron’, ’Calcium’, ’Potassium’]
+df[’nutrient_score’] = df[nutrient_cols].mean(axis=1)
+median_score = df[’nutrient_score’].median()
+df[’nutrient_dense’] = (df[’nutrient_score’] > median_score).astype(int)
+# 1 = nutrient-dense, 0 = nutrient-poor
+# Step 4: Prepare features and target
+X = df.drop(columns=[’nutrient_dense’, ’nutrient_score’, ’Description’])
+y = df[’nutrient_dense’]
+# Step 5: Normalize features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+# Step 6: Train/Test split
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2,
+random_state=42)
+# Step 7: Fit Logistic Regression
+model = LogisticRegression()
+model.fit(X_train, y_train)
+# Step 8: Evaluate
+y_pred = model.predict(X_test)
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+# Feature importance plot
+coefficients = pd.Series(model.coef_[0], index=df.drop(columns=[’nutrient_dense’,
+’nutrient_score’, ’Description’]).columns)
+coefficients.sort_values().plot(kind=’barh’, figsize=(10, 6),
+title=’Feature Importance’)
+plt.xlabel(’Coefficient Value’)
+plt.tight_layout()
+plt.show()
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+# Step 1: Select nutrient features
+nutrients = [’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’] # add more if needed
+X = df[nutrients]
+# Step 2: Impute missing values (e.g., with mean)
+imputer = SimpleImputer(strategy=’mean’) # or use ’median’ if data is skewed
+X_imputed = imputer.fit_transform(X)
+# Step 3: Standardize the imputed data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_imputed)
+# Step 4: Apply KMeans
+kmeans = KMeans(n_clusters=2, random_state=0)
+df[’Cluster’] = kmeans.fit_predict(X_scaled)
+# Step 5: Apply PCA
+pca = PCA(n_components=2)
+pca_result = pca.fit_transform(X_scaled)
+# Step 6: Add PCA result to df
+df[’PCA1’] = pca_result[:, 0]
+df[’PCA2’] = pca_result[:, 1]
+# Step 7: Plot
+plt.figure(figsize=(8, 6))
+sns.scatterplot(data=df, x=’PCA1’, y=’PCA2’, hue=’Cluster’, palette=’Set1’)
+plt.title(’PCA of Nutrient Content (Clusters)’)
+plt.xlabel(’PCA1’)
+plt.ylabel(’PCA2’)
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+To Analyze the sodium, saturated fat, and cholesterol content in food items to
+assess their alignment with dietary recommendations for a balanced and healthy diet.
+import pandas as pd
+# Load data
+data = pd.read_csv("C:/Users/SHOBHITH/Downloads/majorproject/USDA.csv")
+sodium_limit = 600 # mg
+sat_fat_limit = 5 # g
+cholesterol_limit = 100 # mg
+# Create a classification
+def assess_diet(row):
+if (row[’Sodium’] <= sodium_limit) and (row[’SaturatedFat’] <= sat_fat_limit)
+and (row[’Cholesterol’] <= cholesterol_limit):
+return ’Meets Recommendations’
+else:
+return ’Exceeds Recommendations’
+# Apply to the dataset
+data[’DietaryAssessment’] = data.apply(assess_diet, axis=1)
+# Show results
+print(data[[’Sodium’, ’SaturatedFat’, ’Cholesterol’, ’DietaryAssessment’]].head())
+import pandas as pd
+# Load your dataset
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/majorproject/USDA.csv")
+# Thresholds based on dietary recommendations
+sodium_thresh = 2300 # in mg
+sat_fat_thresh = 20 # in grams
+cholesterol_thresh = 300 # in mg (sometimes even 200 for high-risk groups)
+# Apply rule-based classification
+df[’DietaryAssessment’] = df.apply(
+lambda row: ’Exceeds Recommendations’ if (
+row[’Sodium’] > sodium_thresh or
+row[’SaturatedFat’] > sat_fat_thresh or
+row[’Cholesterol’] > cholesterol_thresh
+) else ’Within Recommendations’,
+axis=1
+)
+# Filter food items that exceed recommendations
+exceeding_items = df[df[’DietaryAssessment’] == ’Exceeds Recommendations’]
+# Display food names
+print("Food items exceeding dietary recommendations:")
+print(exceeding_items[’Description’]) # or use your actual food name column
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+# Select relevant features
+features = data[[’Sodium’, ’SaturatedFat’, ’Cholesterol’]].copy()
+features = features.dropna()
+# Standardize the data
+scaler = StandardScaler()
+scaled_features = scaler.fit_transform(features)
+# Apply KMeans clustering
+kmeans = KMeans(n_clusters=2, random_state=42)
+clusters = kmeans.fit_predict(scaled_features)
+# Add cluster labels
+features[’Cluster’] = clusters
+# Summarize clusters to identify healthier one
+cluster_summary = features.groupby(’Cluster’).mean()
+healthier_cluster = cluster_summary[’Sodium’].idxmin()
+# Label clusters
+features[’HealthLabel’] = features[’Cluster’].apply(lambda x: ’Healthy’
+if x == healthier_cluster else ’Unhealthy’)
+# Plot Sodium vs Cholesterol colored by HealthLabel
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=features[’Sodium’], y=features[’Cholesterol’],
+hue=features[’HealthLabel’], palette=’Set2’)
+plt.title(’Sodium vs Cholesterol’)
+plt.xlabel(’Sodium (mg)’)
+plt.ylabel(’Cholesterol (mg)’)
+plt.legend(title=’Health Label’)
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+To analyze and model nutritional patterns within food data,that
+promote healthier dietary choices
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+import seaborn as sns
+df = pd.read_csv("C:/Users/SHOBHITH/Downloads/major project/USDA.csv")
+nutrient_cols = [’Calories’, ’Protein’, ’TotalFat’, ’Carbohydrate’, ’Sodium’]
+df_nutrients = df[nutrient_cols].copy()
+df_nutrients.dropna(inplace=True)
+scaler = StandardScaler()
+scaled_data = scaler.fit_transform(df_nutrients)
+inertia = []
+k_range = range(1, 11)
+for k in k_range:
+kmeans = KMeans(n_clusters=k, random_state=42)
+kmeans.fit(scaled_data)
+inertia.append(kmeans.inertia_)
+# === Simulated or actual clustered data ===
+# Each row is the mean nutrient profile of a cluster.
+# Replace this with your real data.
+cluster_profiles = {
+’Calories’: [100, 90, 700, 120],
+’Protein’: [15, 10, 20, 18],
+’TotalFat’: [20, 15, 60, 18],
+’Carbohydrate’: [30, 25, 40, 28],
+’Sodium’: [500, 450, 300, 480],
+’SaturatedFat’: [5, 4, 15, 6],
+’Sugar’: [10, 9, 12, 10],
+’Cholesterol’: [80, 30, 40, 35],
+’Calcium’: [100, 150, 90, 110],
+’Iron’: [10, 15, 8, 12],
+’Potassium’: [250, 600, 300, 280],
+’VitaminC’: [20, 25, 18, 22],
+’VitaminE’: [10, 12, 8, 11],
+’VitaminD’: [5, 6, 4, 5]
+}
+# Create DataFrame
+df = pd.DataFrame(cluster_profiles)
+df[’Cluster’] = [’Cluster 0: Balanced’,
+’Cluster 1: Nutrient-Dense (High K)’,
+’Cluster 2: High Cal/Fat (Limit)’,
+’Cluster 3: Balanced’]
+# Reorder columns so cluster becomes index
+df = df.set_index(’Cluster’)
+# Number of variables
+categories = list(df.columns)
+N = len(categories)
+# Angle of each axis
+angles = [n / float(N) * 2 * pi for n in range(N)]
+angles += angles[:1]
+# Start plotting
+plt.figure(figsize=(10, 8))
+ax = plt.subplot(111, polar=True)
+# Loop through each cluster and plot
+for i, (label, row) in enumerate(df.iterrows()):
+values = row.tolist()
+values += values[:1] # repeat the first value to close the circle
+ax.plot(angles, values, label=label)
+ax.fill(angles, values, alpha=0.1)
+# Fix axis
+plt.xticks(angles[:-1], categories, fontsize=10)
+ax.set_rlabel_position(0)
+plt.yticks([100, 200, 300, 400, 500, 600],
+["100", "200", "300", "400", "500", "600"],
+color="grey", size=8)
+plt.ylim(0, 700)
+# Title and legend
+plt.title("Nutrient Profile by Cluster (Radar Chart)", size=14)
+plt.legend(loc=’upper right’, bbox_to_anchor=(1.3, 1.1))
+plt.tight_layout()
+plt.show()
+# Print top 10 food items in each cluster
+for cluster_num in sorted(df_clean[’Cluster’].unique()):
+print(f"\n--- Cluster {cluster_num}: {cluster_labels[cluster_num]} ---")
+items = df_clean[df_clean[’Cluster’] == cluster_num][’Description’].head(10)
+print(items.to_string(index=False))
